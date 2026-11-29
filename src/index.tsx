@@ -1,6 +1,7 @@
 import { render } from 'solid-js/web';
 import { Router, Route } from '@solidjs/router';
 import { lazy } from 'solid-js';
+import { inject } from '@vercel/analytics';
 import { injectSpeedInsights } from '@vercel/speed-insights';
 import { Root } from './app';
 import './index.css';
@@ -25,4 +26,5 @@ render(
   root,
 );
 
+inject();
 injectSpeedInsights();
