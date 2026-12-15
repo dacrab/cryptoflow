@@ -1,6 +1,5 @@
 import {
   For,
-  JSX,
   Match,
   Show,
   Switch,
@@ -8,6 +7,7 @@ import {
   createMemo,
   onCleanup,
   onMount,
+  type JSX,
 } from 'solid-js';
 import { useSearchParams } from '@solidjs/router';
 import { useMarket } from '../lib/market';
@@ -34,11 +34,11 @@ const MOBILE_SORTS: { value: SortKey; label: string }[] = [
 
 interface MarketParams {
   [key: string]: string | string[] | undefined;
-  q?: string;
-  sort?: string;
-  dir?: string;
-  view?: string;
-  watch?: string;
+  q?: string | undefined;
+  sort?: string | undefined;
+  dir?: string | undefined;
+  view?: string | undefined;
+  watch?: string | undefined;
 }
 
 function Overview() {
@@ -177,7 +177,7 @@ export default function Dashboard() {
 
   onMount(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      const target = event.target as HTMLElement | null;
+      const target = event.target instanceof HTMLElement ? event.target : null;
 
       if (target?.closest('[role="dialog"]')) return;
 
@@ -302,7 +302,7 @@ export default function Dashboard() {
               icon="alert"
               iconClass="text-down"
               title="Market data unavailable"
-              body={market.error()?.message}
+              body={market.error()?.message ?? ''}
               action={
                 <Button variant="secondary" size="sm" onClick={market.refresh}>
                   Try again

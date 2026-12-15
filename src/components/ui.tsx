@@ -1,8 +1,5 @@
 import {
-  Component,
   For,
-  JSX,
-  ParentComponent,
   Show,
   createEffect,
   createMemo,
@@ -12,6 +9,9 @@ import {
   on,
   onCleanup,
   splitProps,
+  type Component,
+  type JSX,
+  type ParentComponent,
 } from 'solid-js';
 import { Icon, type IconName } from './Icon';
 import { pct, price as formatPrice } from '../lib/format';
@@ -218,10 +218,12 @@ const COIN_SIZES = {
   xl: 'h-11 w-11 text-[12px]',
 };
 
+type CoinIconSize = keyof typeof COIN_SIZES;
+
 const Monogram: Component<{
   symbol: string;
-  size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
-  class?: string;
+  size?: CoinIconSize | undefined;
+  class?: string | undefined;
 }> = (props) => {
   const label = () => props.symbol.replace(/^1000/, '').slice(0, 3).toUpperCase();
 
@@ -243,7 +245,7 @@ const LOGO_BASE = 'https://bin.bnbstatic.com/static/assets/logos';
  */
 export const CoinIcon: Component<{
   symbol: string;
-  size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+  size?: CoinIconSize;
   class?: string;
 }> = (props) => {
   const [failed, setFailed] = createSignal(false);

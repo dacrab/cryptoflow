@@ -1,7 +1,5 @@
 import {
   ErrorBoundary,
-  ParentComponent,
-  ParentProps,
   Show,
   Suspense,
   createEffect,
@@ -9,6 +7,8 @@ import {
   on,
   onCleanup,
   onMount,
+  type ParentComponent,
+  type ParentProps,
 } from 'solid-js';
 import { A, useLocation } from '@solidjs/router';
 import { MarketProvider, useMarket } from './lib/market';

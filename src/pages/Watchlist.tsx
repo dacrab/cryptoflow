@@ -14,10 +14,13 @@ export default function Watchlist() {
     const list = coins();
     if (!list.length) return null;
 
+    const [first] = list;
+    if (!first) return null;
+
     let volume = 0;
     let changeSum = 0;
-    let best = list[0];
-    let worst = list[0];
+    let best = first;
+    let worst = first;
 
     for (const coin of list) {
       volume += coin.quoteVolume;
@@ -107,7 +110,7 @@ export default function Watchlist() {
               icon="alert"
               iconClass="text-down"
               title="Market data unavailable"
-              body={market.error()?.message}
+              body={market.error()?.message ?? ''}
               action={
                 <Button variant="secondary" size="sm" onClick={market.refresh}>
                   Try again

@@ -1,6 +1,4 @@
 import {
-  Accessor,
-  ParentComponent,
   batch,
   createContext,
   createEffect,
@@ -12,9 +10,12 @@ import {
   onCleanup,
   onMount,
   useContext,
+  type Accessor,
+  type ParentComponent,
 } from 'solid-js';
 import { createStore, produce, reconcile } from 'solid-js/store';
-import { fetchTickers, parseTickerStream, TICKER_STREAM } from './api';
+import { fetchTickers, TICKER_STREAM } from './api';
+import { parseTickerStream } from './parsers';
 import { useToast } from './toast';
 import type { Coin, ConnectionState } from './types';
 
@@ -142,6 +143,7 @@ export const MarketProvider: ParentComponent = (props) => {
               if (at === undefined) continue;
 
               const coin = list[at];
+              if (!coin) continue;
               coin.price = tick.close;
               coin.change = tick.open > 0 ? ((tick.close - tick.open) / tick.open) * 100 : coin.change;
               coin.open = tick.open || coin.open;
@@ -292,7 +294,7 @@ export const MarketProvider: ParentComponent = (props) => {
     ready: () => coins.length > 0 || Boolean(snapshot.error),
     loading: () => coins.length === 0 && !snapshot.error,
     refreshing: () => snapshot.loading,
-    error: () => snapshot.error as Error | undefined,
+    error: () => snapshot.error,
     connection,
     lastTick,
     watchlist: () => watch.ids,

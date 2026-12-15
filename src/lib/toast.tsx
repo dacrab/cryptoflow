@@ -1,4 +1,4 @@
-import { For, ParentComponent, Show, createContext, onCleanup, useContext } from 'solid-js';
+import { For, Show, createContext, onCleanup, useContext, type ParentComponent } from 'solid-js';
 import { Portal } from 'solid-js/web';
 import { createStore, produce } from 'solid-js/store';
 import { Icon } from '../components/Icon';

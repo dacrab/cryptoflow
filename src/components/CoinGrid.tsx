@@ -1,4 +1,4 @@
-import { For, Index, JSX, Match, Switch } from 'solid-js';
+import { For, Index, Match, Switch, type JSX } from 'solid-js';
 import { A } from '@solidjs/router';
 import type { Coin } from '../lib/types';
 import { compact, rangePosition } from '../lib/format';

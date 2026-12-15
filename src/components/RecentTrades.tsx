@@ -1,4 +1,4 @@
-import { Component, Index, Match, Switch, createMemo } from 'solid-js';
+import { Index, Match, Switch, createMemo, type Component } from 'solid-js';
 import { fetchTrades } from '../lib/api';
 import { createPolled } from '../lib/hooks';
 import { compact, price as formatPrice, qty as formatQty, time } from '../lib/format';

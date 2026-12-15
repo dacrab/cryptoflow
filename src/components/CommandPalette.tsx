@@ -46,7 +46,7 @@ export function CommandPalette(props: CommandPaletteProps) {
       .slice(0, 8);
   });
 
-  const activeCoin = createMemo(() => results()[active()] as Coin | undefined);
+  const activeCoin = createMemo(() => results()[active()]);
 
   createEffect(
     on(

@@ -1,5 +1,4 @@
 import {
-  Component,
   For,
   Show,
   createEffect,
@@ -8,6 +7,7 @@ import {
   createSignal,
   createUniqueId,
   on,
+  type Component,
 } from 'solid-js';
 import { revalidate } from '@solidjs/router';
 import { getKlines } from '../lib/api';
@@ -74,8 +74,12 @@ export const PriceChart: Component<PriceChartProps> = (props) => {
     const data = candles();
     if (!data || data.length < 2) return null;
 
-    const last = props.live > 0 ? props.live : data[data.length - 1].close;
-    const first = data[0].close;
+    const firstCandle = data[0];
+    const lastCandle = data[data.length - 1];
+    if (!firstCandle || !lastCandle) return null;
+
+    const last = props.live > 0 ? props.live : lastCandle.close;
+    const first = firstCandle.close;
     const low = Math.min(...data.map((candle) => candle.low), last);
     const high = Math.max(...data.map((candle) => candle.high), last);
     const padding = (high - low) * 0.08 || high * 0.01 || 1;
@@ -105,8 +109,8 @@ export const PriceChart: Component<PriceChartProps> = (props) => {
       high,
       first,
       last,
-      timeStart: data[0].time,
-      timeEnd: data[data.length - 1].time,
+      timeStart: firstCandle.time,
+      timeEnd: lastCandle.time,
       up: last >= first,
       change: first ? ((last - first) / first) * 100 : 0,
       absolute: last - first,
@@ -134,7 +138,8 @@ export const PriceChart: Component<PriceChartProps> = (props) => {
     const chart = model();
     if (!chart) return;
 
-    const target = event.currentTarget as SVGSVGElement;
+    const target = event.currentTarget;
+    if (!(target instanceof SVGSVGElement)) return;
     const rect = target.getBoundingClientRect();
     const ratio = (event.clientX - rect.left) / rect.width;
     const index = Math.round(ratio * (chart.points.length - 1));
@@ -198,7 +203,7 @@ export const PriceChart: Component<PriceChartProps> = (props) => {
         <Segmented
           value={range()}
           options={RANGES}
-          onChange={(value) => setRange(value as RangeKey)}
+          onChange={(value) => setRange(value)}
         />
       </div>
 
