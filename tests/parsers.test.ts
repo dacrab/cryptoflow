@@ -232,6 +232,7 @@ describe('parseTickerStream', () => {
     const parsed = parseTickerStream([
       { ...row, e: '24hrTicker' },
       { ...row, s: 'BTCUSDC' },
+      { ...row, s: 'USDT' },
       { ...row, s: 'ETHUSDT', c: 'nope' },
       { ...row, s: 'SOLUSDT', h: undefined },
       null,

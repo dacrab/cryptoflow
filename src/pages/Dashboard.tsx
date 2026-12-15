@@ -14,16 +14,31 @@ import { useMarket } from '../lib/market';
 import { time, usdCompact } from '../lib/format';
 import type { Direction, SortKey } from '../lib/types';
 import { Button, Empty, Kbd, Panel, Segmented } from '../components/ui';
-import { Icon } from '../components/Icon';
+import { Icon, type IconName } from '../components/Icon';
 import { CoinTable } from '../components/CoinTable';
 import { CoinGrid } from '../components/CoinGrid';
 
-const SORT_KEYS = ['rank', 'name', 'price', 'change', 'volume'] as const;
+const SORT_KEYS: readonly SortKey[] = [
+  'rank',
+  'name',
+  'price',
+  'change',
+  'volume',
+];
 
-const VIEW_OPTIONS = [
+const isSortKey = (value: string | undefined): value is SortKey =>
+  value !== undefined && SORT_KEYS.some((key) => key === value);
+
+type ViewKey = 'table' | 'grid';
+
+const VIEW_OPTIONS: readonly {
+  value: ViewKey;
+  label: string;
+  icon: IconName;
+}[] = [
   { value: 'table', label: 'Table', icon: 'rows' },
   { value: 'grid', label: 'Grid', icon: 'grid' },
-] as const;
+];
 
 const MOBILE_SORTS: { value: SortKey; label: string }[] = [
   { value: 'rank', label: 'Rank' },
@@ -72,26 +87,32 @@ function Overview() {
   );
 }
 
+function paramString(value: string | string[] | undefined): string | undefined {
+  return typeof value === 'string' ? value : undefined;
+}
+
 export default function Dashboard() {
   const market = useMarket();
-  const [params, setParams] = useSearchParams<MarketParams>();
+  const [params, setParams] = useSearchParams();
   let searchInput: HTMLInputElement | undefined;
 
-  const queryText = () => params.q ?? '';
+  const queryText = () => paramString(params['q']) ?? '';
   const deferredQuery = createDeferred(queryText, { timeoutMs: 140 });
 
   const sort = (): SortKey => {
-    const value = params.sort as SortKey | undefined;
-    return value && SORT_KEYS.includes(value) ? value : 'rank';
+    const value = paramString(params['sort']);
+    return isSortKey(value) ? value : 'rank';
   };
 
   const direction = (): Direction => {
-    if (params.dir === 'asc' || params.dir === 'desc') return params.dir;
+    const value = paramString(params['dir']);
+    if (value === 'asc' || value === 'desc') return value;
     return sort() === 'rank' || sort() === 'name' ? 'asc' : 'desc';
   };
 
-  const view = (): 'table' | 'grid' => (params.view === 'grid' ? 'grid' : 'table');
-  const watchOnly = () => params.watch === '1';
+  const view = (): ViewKey =>
+    paramString(params['view']) === 'grid' ? 'grid' : 'table';
+  const watchOnly = () => paramString(params['watch']) === '1';
 
   const filtered = createMemo(() => {
     const term = deferredQuery().trim().toLowerCase();

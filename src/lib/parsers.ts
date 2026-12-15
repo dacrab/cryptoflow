@@ -212,6 +212,7 @@ export function parseTickerStream(payload: unknown): MiniTicker[] {
     if (!rawSymbol?.endsWith('USDT')) continue;
 
     const symbol = rawSymbol.slice(0, -4);
+    if (!symbol) continue;
     const close = asNumber(row['c']);
     const open = asNumber(row['o']);
     const high = asNumber(row['h']);

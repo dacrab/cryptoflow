@@ -1,7 +1,7 @@
 import { For, Show, createContext, onCleanup, useContext, type ParentComponent } from 'solid-js';
 import { Portal } from 'solid-js/web';
 import { createStore, produce } from 'solid-js/store';
-import { Icon } from '../components/Icon';
+import { Icon, type IconName } from '../components/Icon';
 
 type Tone = 'success' | 'danger' | 'info';
 
@@ -71,13 +71,13 @@ export function useToast(): ToastStore {
   return store;
 }
 
-const TONE_ICON = {
+const TONE_ICON: Record<Tone, IconName> = {
   success: 'check',
   danger: 'alert',
   info: 'info',
-} as const;
+};
 
-const TONE_CLASS = {
+const TONE_CLASS: Record<Tone, string> = {
   success: 'text-up border-up/25 bg-up/[0.06]',
   danger: 'text-down border-down/25 bg-down/[0.06]',
   info: 'text-muted border-line bg-white/[0.03]',

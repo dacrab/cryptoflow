@@ -41,13 +41,14 @@ function CoinSkeleton() {
 }
 
 export default function CoinDetail() {
-  const params = useParams<{ id: string }>();
+  const params = useParams();
   const market = useMarket();
   const toast = useToast();
 
-  const coin = createMemo(() => market.coinById(params.id));
+  const coinId = () => params['id'] ?? '';
+  const coin = createMemo(() => market.coinById(coinId()));
   const fatalError = () => (coin() ? undefined : market.error());
-  const watched = () => market.isWatched(params.id);
+  const watched = () => market.isWatched(coinId());
   const [copied, setCopied] = createSignal(false);
   let copyTimer: number | undefined;
 
@@ -98,7 +99,7 @@ export default function CoinDetail() {
           Markets
         </A>
         <Icon name="chevronRight" size={10} />
-        <span class="text-muted">{coin()?.name ?? params.id.toUpperCase()}</span>
+        <span class="text-muted">{coin()?.name ?? coinId().toUpperCase()}</span>
       </div>
 
       <Show when={market.ready()} fallback={<CoinSkeleton />}>
@@ -166,7 +167,7 @@ export default function CoinDetail() {
                     <Button
                       variant={watched() ? 'secondary' : 'primary'}
                       size="sm"
-                      onClick={() => market.toggleWatch(params.id)}
+                      onClick={() => market.toggleWatch(coinId())}
                       class={watched() ? 'text-fg' : ''}
                     >
                       <Icon name="star" size={12} fill={watched()} />

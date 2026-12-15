@@ -22,13 +22,19 @@ import type { Coin, ConnectionState } from './types';
 const WATCHLIST_KEY = 'cryptoflow:watchlist';
 const DEFAULT_WATCHLIST = ['btc', 'eth', 'sol'];
 
+function isStringArray(value: unknown): value is string[] {
+  return (
+    Array.isArray(value) && value.every((item) => typeof item === 'string')
+  );
+}
+
 function loadWatchlist(): string[] {
   try {
     const raw = localStorage.getItem(WATCHLIST_KEY);
     if (!raw) return DEFAULT_WATCHLIST;
     const parsed: unknown = JSON.parse(raw);
-    return Array.isArray(parsed) && parsed.every((id) => typeof id === 'string')
-      ? parsed
+    return isStringArray(parsed)
+      ? parsed.filter((id) => id.length > 0)
       : DEFAULT_WATCHLIST;
   } catch {
     return DEFAULT_WATCHLIST;
@@ -109,23 +115,27 @@ export const MarketProvider: ParentComponent = (props) => {
     clearRetry();
     setConnection('connecting');
 
+    let next: WebSocket;
     try {
-      socket = new WebSocket(TICKER_STREAM);
+      next = new WebSocket(TICKER_STREAM);
     } catch {
       setConnection('offline');
       schedule();
       return;
     }
+    socket = next;
 
-    socket.onopen = () => {
+    next.onopen = () => {
       attempts = 0;
       setConnection('live');
     };
 
-    socket.onmessage = (event) => {
+    next.onmessage = (event) => {
+      const raw: unknown = event.data;
+      if (typeof raw !== 'string') return;
       let payload: unknown;
       try {
-        payload = JSON.parse(event.data);
+        payload = JSON.parse(raw);
       } catch {
         return;
       }
@@ -136,7 +146,9 @@ export const MarketProvider: ParentComponent = (props) => {
       batch(() => {
         setCoins(
           produce((list) => {
-            const index = new Map(list.map((coin, i) => [coin.symbol, i] as const));
+            const index = new Map<string, number>(
+              list.map((coin, i): [string, number] => [coin.symbol, i]),
+            );
 
             for (const tick of updates) {
               const at = index.get(tick.symbol);
@@ -158,10 +170,10 @@ export const MarketProvider: ParentComponent = (props) => {
       });
     };
 
-    socket.onerror = () => socket?.close();
+    next.onerror = () => next.close();
 
-    socket.onclose = () => {
-      socket = null;
+    next.onclose = () => {
+      if (socket === next) socket = null;
       if (disposed) return;
       setConnection('offline');
       schedule();
@@ -226,7 +238,9 @@ export const MarketProvider: ParentComponent = (props) => {
     (id: string, ids) => ids.includes(id),
   );
 
-  const byId = createMemo(() => new Map(coins.map((coin) => [coin.id, coin] as const)));
+  const byId = createMemo(
+    () => new Map<string, Coin>(coins.map((coin): [string, Coin] => [coin.id, coin])),
+  );
   const coinById = (id: string) => byId().get(id);
 
   const setWatched = (id: string, watched: boolean, notify = true) => {

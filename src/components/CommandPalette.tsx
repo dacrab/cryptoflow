@@ -47,6 +47,10 @@ export function CommandPalette(props: CommandPaletteProps) {
   });
 
   const activeCoin = createMemo(() => results()[active()]);
+  const activeOptionId = createMemo(() => {
+    const coin = activeCoin();
+    return coin ? `command-option-${coin.id}` : undefined;
+  });
 
   createEffect(
     on(
@@ -135,9 +139,7 @@ export function CommandPalette(props: CommandPaletteProps) {
                 role="combobox"
                 aria-expanded="true"
                 aria-controls="command-results"
-                aria-activedescendant={
-                  activeCoin() ? `command-option-${activeCoin()!.id}` : undefined
-                }
+                aria-activedescendant={activeOptionId()}
                 autocomplete="off"
                 spellcheck={false}
               />

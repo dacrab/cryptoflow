@@ -36,10 +36,12 @@ export async function fetchTickers(): Promise<Coin[]> {
   return parseTickers(await request('/ticker/24hr'));
 }
 
+const pair = (base: string) => encodeURIComponent(`${base}USDT`);
+
 async function fetchKlines(base: string, range: RangeKey): Promise<Candle[]> {
   const { interval, limit } = RANGES[range];
   return parseKlines(
-    await request(`/klines?symbol=${base}USDT&interval=${interval}&limit=${limit}`),
+    await request(`/klines?symbol=${pair(base)}&interval=${interval}&limit=${limit}`),
   );
 }
 
@@ -47,12 +49,12 @@ export const getKlines = query(fetchKlines, 'klines');
 
 export async function fetchDepth(base: string, limit = 12): Promise<OrderBook> {
   return parseDepth(
-    await request(`/depth?symbol=${base}USDT&limit=${limit}`),
+    await request(`/depth?symbol=${pair(base)}&limit=${limit}`),
   );
 }
 
 export async function fetchTrades(base: string, limit = 20): Promise<Trade[]> {
   return parseTrades(
-    await request(`/trades?symbol=${base}USDT&limit=${limit}`),
+    await request(`/trades?symbol=${pair(base)}&limit=${limit}`),
   );
 }

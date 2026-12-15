@@ -16,13 +16,13 @@ import { Button, Change, Panel, Segmented, Skeleton } from './ui';
 import { Icon } from './Icon';
 import type { RangeKey } from '../lib/types';
 
-const RANGES = [
+const RANGES: readonly { value: RangeKey; label: string }[] = [
   { value: '24h', label: '24H' },
   { value: '7d', label: '7D' },
   { value: '30d', label: '30D' },
   { value: '90d', label: '90D' },
   { value: '1y', label: '1Y' },
-] as const;
+];
 
 const VIEW_W = 1000;
 const VIEW_H = 340;
@@ -122,6 +122,13 @@ export const PriceChart: Component<PriceChartProps> = (props) => {
     return index === null ? null : model()?.points[index] ?? null;
   };
 
+  const hoverLabel = createMemo(() => {
+    const point = hovered();
+    return point
+      ? chartDate(point.time, range())
+      : `vs ${rangeLabel(range())} ago`;
+  });
+
   const display = createMemo(() => {
     const chart = model();
     if (!chart) return null;
@@ -141,6 +148,7 @@ export const PriceChart: Component<PriceChartProps> = (props) => {
     const target = event.currentTarget;
     if (!(target instanceof SVGSVGElement)) return;
     const rect = target.getBoundingClientRect();
+    if (!rect.width) return;
     const ratio = (event.clientX - rect.left) / rect.width;
     const index = Math.round(ratio * (chart.points.length - 1));
     setHover(Math.min(chart.points.length - 1, Math.max(0, index)));
@@ -193,11 +201,7 @@ export const PriceChart: Component<PriceChartProps> = (props) => {
               )}
             </Show>
           </div>
-          <div class="mt-1 text-[11px] text-dim">
-            {hovered()
-              ? chartDate(hovered()!.time, range())
-              : `vs ${rangeLabel(range())} ago`}
-          </div>
+          <div class="mt-1 text-[11px] text-dim">{hoverLabel()}</div>
         </div>
 
         <Segmented

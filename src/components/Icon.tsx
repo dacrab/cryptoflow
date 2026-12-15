@@ -1,4 +1,4 @@
-import type { Component } from 'solid-js';
+import type { Component, JSX } from 'solid-js';
 import { Dynamic } from 'solid-js/web';
 
 const PATHS = {
@@ -85,7 +85,7 @@ const PATHS = {
       <path d="m19 16 .7 2.3L22 19l-2.3.7L19 22l-.7-2.3L16 19l2.3-.7L19 16Z" />
     </>
   ),
-} as const;
+} satisfies Record<string, () => JSX.Element>;
 
 export type IconName = keyof typeof PATHS;
 

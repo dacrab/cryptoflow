@@ -47,8 +47,14 @@ const BUTTON_SIZES: Record<ButtonSize, string> = {
   icon: 'h-8 w-8',
 };
 
+const BUTTON_DEFAULTS: {
+  type: 'button';
+  variant: ButtonVariant;
+  size: ButtonSize;
+} = { type: 'button', variant: 'secondary', size: 'md' };
+
 export const Button: ParentComponent<ButtonProps> = (props) => {
-  const merged = mergeProps({ type: 'button', variant: 'secondary', size: 'md' } as const, props);
+  const merged = mergeProps(BUTTON_DEFAULTS, props);
   const [local, rest] = splitProps(merged, ['variant', 'size', 'class', 'children']);
 
   return (
@@ -340,11 +346,14 @@ export const RetryState: Component<{ message: string; onRetry: () => void }> = (
   </div>
 );
 
-const STATE_META = {
+const STATE_META: Record<
+  ConnectionState,
+  { label: string; dot: string; text: string }
+> = {
   live: { label: 'Live', dot: 'bg-up', text: 'text-up' },
   connecting: { label: 'Connecting', dot: 'bg-warn', text: 'text-warn' },
   offline: { label: 'Offline', dot: 'bg-down', text: 'text-down' },
-} as const;
+};
 
 export const StatusPill: Component<{
   state: ConnectionState;
