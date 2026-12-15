@@ -7,7 +7,6 @@ import {
   createMemo,
   onCleanup,
   onMount,
-  type JSX,
 } from 'solid-js';
 import { useSearchParams } from '@solidjs/router';
 import { useMarket } from '../lib/market';
@@ -18,24 +17,14 @@ import { Icon, type IconName } from '../components/Icon';
 import { CoinTable } from '../components/CoinTable';
 import { CoinGrid } from '../components/CoinGrid';
 
-const SORT_KEYS: readonly SortKey[] = [
-  'rank',
-  'name',
-  'price',
-  'change',
-  'volume',
-];
+const SORT_KEYS: readonly SortKey[] = ['rank', 'name', 'price', 'change', 'volume'];
 
 const isSortKey = (value: string | undefined): value is SortKey =>
   value !== undefined && SORT_KEYS.some((key) => key === value);
 
 type ViewKey = 'table' | 'grid';
 
-const VIEW_OPTIONS: readonly {
-  value: ViewKey;
-  label: string;
-  icon: IconName;
-}[] = [
+const VIEW_OPTIONS: readonly { value: ViewKey; label: string; icon: IconName }[] = [
   { value: 'table', label: 'Table', icon: 'rows' },
   { value: 'grid', label: 'Grid', icon: 'grid' },
 ];
@@ -47,14 +36,7 @@ const MOBILE_SORTS: { value: SortKey; label: string }[] = [
   { value: 'volume', label: 'Volume' },
 ];
 
-interface MarketParams {
-  [key: string]: string | string[] | undefined;
-  q?: string | undefined;
-  sort?: string | undefined;
-  dir?: string | undefined;
-  view?: string | undefined;
-  watch?: string | undefined;
-}
+type MarketParams = Record<string, string | string[] | undefined>;
 
 function Overview() {
   const market = useMarket();
@@ -160,7 +142,7 @@ export default function Dashboard() {
     update({ q: undefined, watch: undefined, sort: undefined, dir: undefined });
   };
 
-  const emptyState = (): JSX.Element => (
+  const emptyState = () => (
     <Switch
       fallback={
         <Empty icon="spark" title="No markets available" body="The market snapshot is empty." />

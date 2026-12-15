@@ -34,57 +34,55 @@ function requireRecord(value: unknown, label: string): Record<string, unknown> {
 
 export function parseTickers(payload: unknown): Coin[] {
   const rows = requireArray(payload, 'tickers');
+  const coins: Coin[] = [];
 
-  return rows
-    .flatMap((row): Coin[] => {
-      if (!isRecord(row)) return [];
-      const rawSymbol = asString(row['symbol']);
-      if (!rawSymbol?.endsWith('USDT')) return [];
+  for (const row of rows) {
+    if (!isRecord(row)) continue;
+    const rawSymbol = asString(row['symbol']);
+    const symbol = rawSymbol?.endsWith('USDT') ? rawSymbol.slice(0, -4) : '';
+    if (!symbol) continue;
 
-      const symbol = rawSymbol.slice(0, -4);
-      if (!symbol) return [];
+    const price = asNumber(row['lastPrice']);
+    const change = asNumber(row['priceChangePercent']);
+    const open = asNumber(row['openPrice']);
+    const high = asNumber(row['highPrice']);
+    const low = asNumber(row['lowPrice']);
+    const volume = asNumber(row['volume']);
+    const quoteVolume = asNumber(row['quoteVolume']);
+    const weightedAvg = asNumber(row['weightedAvgPrice']);
+    const trades = asNumber(row['count']);
+    if (
+      price === undefined ||
+      change === undefined ||
+      open === undefined ||
+      high === undefined ||
+      low === undefined ||
+      volume === undefined ||
+      quoteVolume === undefined ||
+      weightedAvg === undefined ||
+      trades === undefined
+    ) {
+      continue;
+    }
 
-      const price = asNumber(row['lastPrice']);
-      const change = asNumber(row['priceChangePercent']);
-      const open = asNumber(row['openPrice']);
-      const high = asNumber(row['highPrice']);
-      const low = asNumber(row['lowPrice']);
-      const volume = asNumber(row['volume']);
-      const quoteVolume = asNumber(row['quoteVolume']);
-      const weightedAvg = asNumber(row['weightedAvgPrice']);
-      const trades = asNumber(row['count']);
-      if (
-        price === undefined ||
-        change === undefined ||
-        open === undefined ||
-        high === undefined ||
-        low === undefined ||
-        volume === undefined ||
-        quoteVolume === undefined ||
-        weightedAvg === undefined ||
-        trades === undefined
-      ) {
-        return [];
-      }
+    coins.push({
+      id: symbol.toLowerCase(),
+      symbol,
+      name: assetName(symbol),
+      price,
+      change,
+      open,
+      high,
+      low,
+      volume,
+      quoteVolume,
+      trades,
+      weightedAvg,
+      rank: 0,
+    });
+  }
 
-      return [
-        {
-          id: symbol.toLowerCase(),
-          symbol,
-          name: assetName(symbol),
-          price,
-          change,
-          open,
-          high,
-          low,
-          volume,
-          quoteVolume,
-          trades,
-          weightedAvg,
-          rank: 0,
-        },
-      ];
-    })
+  return coins
     .filter((coin) => coin.price > 0 && coin.quoteVolume > 0 && !STABLES.has(coin.symbol))
     .sort((a, b) => b.quoteVolume - a.quoteVolume)
     .slice(0, 100)
@@ -93,9 +91,10 @@ export function parseTickers(payload: unknown): Coin[] {
 
 export function parseKlines(payload: unknown): Candle[] {
   const rows = requireArray(payload, 'klines');
+  const candles: Candle[] = [];
 
-  return rows.flatMap((row): Candle[] => {
-    if (!Array.isArray(row) || row.length < 6) return [];
+  for (const row of rows) {
+    if (!Array.isArray(row) || row.length < 6) continue;
     const time = asNumber(row[0]);
     const open = asNumber(row[1]);
     const high = asNumber(row[2]);
@@ -110,13 +109,13 @@ export function parseKlines(payload: unknown): Candle[] {
       close === undefined ||
       volume === undefined
     ) {
-      return [];
+      continue;
     }
-    return [{ time, open, high, low, close, volume }];
-  });
+    candles.push({ time, open, high, low, close, volume });
+  }
+
+  return candles;
 }
-
-
 
 export function parseDepth(payload: unknown): OrderBook {
   const raw = requireRecord(payload, 'depth');
@@ -153,43 +152,40 @@ export function parseDepth(payload: unknown): OrderBook {
   };
 }
 
-
 export function parseTrades(payload: unknown): Trade[] {
   const rows = requireArray(payload, 'trades');
+  const trades: Trade[] = [];
 
-  return rows
-    .flatMap((row): Trade[] => {
-      if (!isRecord(row)) return [];
-      const id = asNumber(row['id']);
-      const price = asNumber(row['price']);
-      const qty = asNumber(row['qty']);
-      const quote = asNumber(row['quoteQty']);
-      const time = asNumber(row['time']);
-      const isBuyerMaker = row['isBuyerMaker'];
-      if (
-        id === undefined ||
-        price === undefined ||
-        qty === undefined ||
-        quote === undefined ||
-        time === undefined ||
-        typeof isBuyerMaker !== 'boolean'
-      ) {
-        return [];
-      }
-      return [
-        {
-          id,
-          price,
-          qty,
-          quote,
-          time,
-          side: isBuyerMaker ? 'sell' : 'buy',
-        },
-      ];
-    })
-    .reverse();
+  for (const row of rows) {
+    if (!isRecord(row)) continue;
+    const id = asNumber(row['id']);
+    const price = asNumber(row['price']);
+    const qty = asNumber(row['qty']);
+    const quote = asNumber(row['quoteQty']);
+    const time = asNumber(row['time']);
+    const isBuyerMaker = row['isBuyerMaker'];
+    if (
+      id === undefined ||
+      price === undefined ||
+      qty === undefined ||
+      quote === undefined ||
+      time === undefined ||
+      typeof isBuyerMaker !== 'boolean'
+    ) {
+      continue;
+    }
+    trades.push({
+      id,
+      price,
+      qty,
+      quote,
+      time,
+      side: isBuyerMaker ? 'sell' : 'buy',
+    });
+  }
+
+  return trades.reverse();
 }
-
 
 interface MiniTicker {
   symbol: string;
@@ -209,9 +205,7 @@ export function parseTickerStream(payload: unknown): MiniTicker[] {
     if (!isRecord(row)) continue;
     if (row['e'] !== '24hrMiniTicker') continue;
     const rawSymbol = asString(row['s']);
-    if (!rawSymbol?.endsWith('USDT')) continue;
-
-    const symbol = rawSymbol.slice(0, -4);
+    const symbol = rawSymbol?.endsWith('USDT') ? rawSymbol.slice(0, -4) : '';
     if (!symbol) continue;
     const close = asNumber(row['c']);
     const open = asNumber(row['o']);

@@ -1,8 +1,3 @@
-/**
- * Human names for the assets most likely to appear in the top 100 USDT pairs.
- * Binance does not expose display names, and a network round-trip just for a
- * label would be wasteful. Unknown assets fall back to their ticker symbol.
- */
 const NAMES: Record<string, string> = {
   BTC: 'Bitcoin',
   ETH: 'Ethereum',

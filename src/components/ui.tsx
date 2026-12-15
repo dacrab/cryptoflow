@@ -5,7 +5,6 @@ import {
   createMemo,
   createSelector,
   createSignal,
-  mergeProps,
   on,
   onCleanup,
   splitProps,
@@ -17,22 +16,16 @@ import { Icon, type IconName } from './Icon';
 import { pct, price as formatPrice } from '../lib/format';
 import type { ConnectionState } from '../lib/types';
 
-export const Panel: ParentComponent<{ class?: string; flush?: boolean }> = (props) => {
-  const [local, rest] = splitProps(props, ['class', 'flush', 'children']);
-
-  return (
-    <div {...rest} class={`panel ${local.flush ? '' : 'p-5'} ${local.class ?? ''}`}>
-      {local.children}
-    </div>
-  );
-};
+export const Panel: ParentComponent<{ class?: string; flush?: boolean }> = (props) => (
+  <div class={`panel ${props.flush ? '' : 'p-5'} ${props.class ?? ''}`}>{props.children}</div>
+);
 
 type ButtonVariant = 'primary' | 'secondary' | 'ghost';
-type ButtonSize = 'sm' | 'md' | 'icon';
+type ButtonSize = 'sm' | 'icon';
 
 interface ButtonProps extends JSX.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: ButtonVariant;
-  size?: ButtonSize;
+  variant: ButtonVariant;
+  size: ButtonSize;
 }
 
 const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
@@ -43,22 +36,15 @@ const BUTTON_VARIANTS: Record<ButtonVariant, string> = {
 
 const BUTTON_SIZES: Record<ButtonSize, string> = {
   sm: 'h-8 px-3 text-[12px]',
-  md: 'h-9 px-3.5 text-[13px]',
   icon: 'h-8 w-8',
 };
 
-const BUTTON_DEFAULTS: {
-  type: 'button';
-  variant: ButtonVariant;
-  size: ButtonSize;
-} = { type: 'button', variant: 'secondary', size: 'md' };
-
 export const Button: ParentComponent<ButtonProps> = (props) => {
-  const merged = mergeProps(BUTTON_DEFAULTS, props);
-  const [local, rest] = splitProps(merged, ['variant', 'size', 'class', 'children']);
+  const [local, rest] = splitProps(props, ['variant', 'size', 'class', 'children']);
 
   return (
     <button
+      type="button"
       {...rest}
       class={`inline-flex select-none items-center justify-center gap-1.5 rounded-md font-medium transition-colors duration-150 disabled:pointer-events-none disabled:opacity-40 ${BUTTON_VARIANTS[local.variant]} ${BUTTON_SIZES[local.size]} ${local.class ?? ''}`}
     >
@@ -112,15 +98,12 @@ export function Segmented<T extends string>(props: SegmentedProps<T>) {
 
 interface ChangeProps {
   value: number;
-  size?: 'sm' | 'md' | 'lg';
-  class?: string;
-  /** Briefly brighten the value when its rendered percentage actually changes. */
+  size: 'sm' | 'lg';
   flash?: boolean;
 }
 
 const CHANGE_SIZES = {
   sm: 'text-[11px]',
-  md: 'text-[12px]',
   lg: 'text-[14px]',
 };
 
@@ -156,7 +139,7 @@ export const Change: Component<ChangeProps> = (props) => {
     <span
       class={`font-mono tabular-nums transition-[filter] duration-200 ${
         up() ? 'text-up' : 'text-down'
-      } ${CHANGE_SIZES[props.size ?? 'md']} ${props.class ?? ''}`}
+      } ${CHANGE_SIZES[props.size]}`}
       style={{ filter: flash() ? 'brightness(1.45)' : undefined }}
       title={Number.isFinite(props.value) ? `${props.value.toFixed(4)}%` : undefined}
     >
@@ -167,15 +150,12 @@ export const Change: Component<ChangeProps> = (props) => {
 
 interface PriceProps {
   value: number;
-  class?: string;
-  size?: 'xs' | 'sm' | 'md' | 'lg' | 'xl';
+  size: 'sm' | 'lg' | 'xl';
   flash?: boolean;
 }
 
 const PRICE_SIZES = {
-  xs: 'text-[11px]',
   sm: 'text-[12px]',
-  md: 'text-[13px]',
   lg: 'text-[18px]',
   xl: 'text-[24px] sm:text-[30px]',
 };
@@ -209,7 +189,7 @@ export const Price: Component<PriceProps> = (props) => {
     <span
       class={`font-mono tabular-nums transition-colors duration-300 ${
         flash() === 'up' ? 'text-up' : flash() === 'down' ? 'text-down' : 'text-fg'
-      } ${PRICE_SIZES[props.size ?? 'md']} ${props.class ?? ''}`}
+      } ${PRICE_SIZES[props.size]}`}
     >
       {formatPrice(props.value)}
     </span>
@@ -217,10 +197,8 @@ export const Price: Component<PriceProps> = (props) => {
 };
 
 const COIN_SIZES = {
-  xs: 'h-5 w-5 text-[8px]',
   sm: 'h-7 w-7 text-[9px]',
   md: 'h-9 w-9 text-[10px]',
-  lg: 'h-12 w-12 text-[11px]',
   xl: 'h-11 w-11 text-[12px]',
 };
 
@@ -228,14 +206,14 @@ type CoinIconSize = keyof typeof COIN_SIZES;
 
 const Monogram: Component<{
   symbol: string;
-  size?: CoinIconSize | undefined;
+  size: CoinIconSize;
   class?: string | undefined;
 }> = (props) => {
   const label = () => props.symbol.replace(/^1000/, '').slice(0, 3).toUpperCase();
 
   return (
     <span
-      class={`inline-flex shrink-0 items-center justify-center rounded-md border border-line bg-[#191b1e] font-mono font-medium tracking-tight text-muted ${COIN_SIZES[props.size ?? 'md']} ${props.class ?? ''}`}
+      class={`inline-flex shrink-0 items-center justify-center rounded-md border border-line bg-[#191b1e] font-mono font-medium tracking-tight text-muted ${COIN_SIZES[props.size]} ${props.class ?? ''}`}
       aria-hidden="true"
     >
       {label()}
@@ -245,13 +223,9 @@ const Monogram: Component<{
 
 const LOGO_BASE = 'https://bin.bnbstatic.com/static/assets/logos';
 
-/**
- * Official Binance asset logo, with the monogram as a fallback for assets whose
- * logo is unavailable.
- */
 export const CoinIcon: Component<{
   symbol: string;
-  size?: CoinIconSize;
+  size: CoinIconSize;
   class?: string;
 }> = (props) => {
   const [failed, setFailed] = createSignal(false);
@@ -278,7 +252,7 @@ export const CoinIcon: Component<{
         decoding="async"
         referrerpolicy="no-referrer"
         onError={() => setFailed(true)}
-        class={`shrink-0 object-contain ${COIN_SIZES[props.size ?? 'md']} ${props.class ?? ''}`}
+        class={`shrink-0 object-contain ${COIN_SIZES[props.size]} ${props.class ?? ''}`}
       />
     </Show>
   );

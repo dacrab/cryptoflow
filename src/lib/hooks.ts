@@ -1,6 +1,5 @@
 import { createResource, createSignal, onCleanup, onMount } from 'solid-js';
 
-/** A ticking clock signal. Only the component that reads it re-renders. */
 export function createNow(interval = 1000) {
   const [now, setNow] = createSignal(Date.now());
 
@@ -12,11 +11,6 @@ export function createNow(interval = 1000) {
   return now;
 }
 
-/**
- * Resource polling that pauses while the tab is hidden and keeps the previous
- * value visible during a refresh. The source is reactive, so changing the
- * selected market refetches immediately instead of waiting for the next tick.
- */
 export function createPolled<T, K>(
   source: () => K,
   fetcher: (key: K) => Promise<T>,
@@ -36,18 +30,15 @@ export function createPolled<T, K>(
   const refresh = () => setTick((value) => value + 1);
 
   onMount(() => {
-    const timer = window.setInterval(() => {
-      if (document.visibilityState === 'visible') refresh();
-    }, interval);
-
-    const onVisibility = () => {
+    const refreshIfVisible = () => {
       if (document.visibilityState === 'visible') refresh();
     };
-    document.addEventListener('visibilitychange', onVisibility);
+    const timer = window.setInterval(refreshIfVisible, interval);
+    document.addEventListener('visibilitychange', refreshIfVisible);
 
     onCleanup(() => {
       window.clearInterval(timer);
-      document.removeEventListener('visibilitychange', onVisibility);
+      document.removeEventListener('visibilitychange', refreshIfVisible);
     });
   });
 

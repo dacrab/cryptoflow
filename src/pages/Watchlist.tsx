@@ -12,9 +12,7 @@ export default function Watchlist() {
 
   const summary = createMemo(() => {
     const list = coins();
-    if (!list.length) return null;
-
-    const [first] = list;
+    const first = list[0];
     if (!first) return null;
 
     let volume = 0;

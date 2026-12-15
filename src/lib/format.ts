@@ -70,7 +70,6 @@ export function chartDate(ts: number, range: RangeKey): string {
   );
 }
 
-/** Where `value` sits between `low` and `high`, clamped to 0–100. */
 export function rangePosition(value: number, low: number, high: number): number {
   if (!Number.isFinite(value) || high <= low) return 50;
   return Math.min(100, Math.max(0, ((value - low) / (high - low)) * 100));

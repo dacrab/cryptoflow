@@ -22,8 +22,7 @@ interface ToastItem extends Required<Pick<ToastOptions, 'message' | 'tone'>> {
 }
 
 interface ToastStore {
-  show: (options: ToastOptions) => number;
-  dismiss: (id: number) => void;
+  show: (options: ToastOptions) => void;
 }
 
 const ToastContext = createContext<ToastStore>();
@@ -49,7 +48,6 @@ export const ToastProvider: ParentComponent = (props) => {
     const id = ++sequence;
     setToasts((items) => [...items, { ...options, id, tone: options.tone ?? 'info' }]);
     timers.set(id, window.setTimeout(() => dismiss(id), 4200));
-    return id;
   };
 
   onCleanup(() => {
@@ -58,7 +56,7 @@ export const ToastProvider: ParentComponent = (props) => {
   });
 
   return (
-    <ToastContext.Provider value={{ show, dismiss }}>
+    <ToastContext.Provider value={{ show }}>
       {props.children}
       <ToastViewport toasts={toasts} onDismiss={dismiss} />
     </ToastContext.Provider>
@@ -71,16 +69,10 @@ export function useToast(): ToastStore {
   return store;
 }
 
-const TONE_ICON: Record<Tone, IconName> = {
-  success: 'check',
-  danger: 'alert',
-  info: 'info',
-};
-
-const TONE_CLASS: Record<Tone, string> = {
-  success: 'text-up border-up/25 bg-up/[0.06]',
-  danger: 'text-down border-down/25 bg-down/[0.06]',
-  info: 'text-muted border-line bg-white/[0.03]',
+const TONE_META: Record<Tone, { icon: IconName; class: string }> = {
+  success: { icon: 'check', class: 'text-up border-up/25 bg-up/[0.06]' },
+  danger: { icon: 'alert', class: 'text-down border-down/25 bg-down/[0.06]' },
+  info: { icon: 'info', class: 'text-muted border-line bg-white/[0.03]' },
 };
 
 function ToastViewport(props: { toasts: ToastItem[]; onDismiss: (id: number) => void }) {
@@ -94,8 +86,8 @@ function ToastViewport(props: { toasts: ToastItem[]; onDismiss: (id: number) => 
         <For each={props.toasts}>
           {(toast) => (
             <div class="toast-in pointer-events-auto flex items-start gap-2.5 rounded-lg border border-line bg-panel p-3 shadow-lg shadow-black/30">
-              <span class={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded border ${TONE_CLASS[toast.tone]}`}>
-                <Icon name={TONE_ICON[toast.tone]} size={12} />
+              <span class={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded border ${TONE_META[toast.tone].class}`}>
+                <Icon name={TONE_META[toast.tone].icon} size={12} />
               </span>
               <p class="flex-1 pt-0.5 text-[12px] leading-snug text-fg">{toast.message}</p>
               <Show when={toast.action}>

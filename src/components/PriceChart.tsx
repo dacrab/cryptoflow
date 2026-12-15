@@ -112,8 +112,6 @@ export const PriceChart: Component<PriceChartProps> = (props) => {
       timeStart: firstCandle.time,
       timeEnd: lastCandle.time,
       up: last >= first,
-      change: first ? ((last - first) / first) * 100 : 0,
-      absolute: last - first,
     };
   });
 

@@ -22,20 +22,18 @@ import type { Coin, ConnectionState } from './types';
 const WATCHLIST_KEY = 'cryptoflow:watchlist';
 const DEFAULT_WATCHLIST = ['btc', 'eth', 'sol'];
 
-function isStringArray(value: unknown): value is string[] {
-  return (
-    Array.isArray(value) && value.every((item) => typeof item === 'string')
-  );
-}
-
 function loadWatchlist(): string[] {
   try {
     const raw = localStorage.getItem(WATCHLIST_KEY);
     if (!raw) return DEFAULT_WATCHLIST;
     const parsed: unknown = JSON.parse(raw);
-    return isStringArray(parsed)
-      ? parsed.filter((id) => id.length > 0)
-      : DEFAULT_WATCHLIST;
+    if (
+      !Array.isArray(parsed) ||
+      !parsed.every((id: unknown): id is string => typeof id === 'string')
+    ) {
+      return DEFAULT_WATCHLIST;
+    }
+    return parsed.filter((id: string) => id.length > 0);
   } catch {
     return DEFAULT_WATCHLIST;
   }
@@ -96,6 +94,13 @@ export const MarketProvider: ParentComponent = (props) => {
       window.clearTimeout(retryTimer);
       retryTimer = undefined;
     }
+  };
+
+  const closeSocket = () => {
+    if (!socket) return;
+    socket.onclose = null;
+    socket.close();
+    socket = null;
   };
 
   const schedule = () => {
@@ -183,11 +188,7 @@ export const MarketProvider: ParentComponent = (props) => {
   const reconnect = () => {
     attempts = 0;
     clearRetry();
-    if (socket) {
-      socket.onclose = null;
-      socket.close();
-      socket = null;
-    }
+    closeSocket();
     connect();
   };
 
@@ -210,11 +211,7 @@ export const MarketProvider: ParentComponent = (props) => {
       clearRetry();
       window.removeEventListener('online', onOnline);
       window.removeEventListener('offline', onOffline);
-      if (socket) {
-        socket.onclose = null;
-        socket.close();
-        socket = null;
-      }
+      closeSocket();
     });
   });
 
